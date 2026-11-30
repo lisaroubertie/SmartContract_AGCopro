@@ -1,6 +1,6 @@
 {
 	"compiler": {
-		"version": "0.8.34+commit.80d5c536"
+		"version": "0.8.20+commit.a1b79de6"
 	},
 	"language": "Solidity",
 	"output": {
@@ -147,6 +147,25 @@
 				"type": "function"
 			},
 			{
+				"inputs": [
+					{
+						"internalType": "address",
+						"name": "account",
+						"type": "address"
+					}
+				],
+				"name": "tantiemes",
+				"outputs": [
+					{
+						"internalType": "uint256",
+						"name": "",
+						"type": "uint256"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
 				"inputs": [],
 				"name": "totalSupply",
 				"outputs": [
@@ -213,6 +232,19 @@
 				"type": "function"
 			},
 			{
+				"inputs": [],
+				"name": "voteContract",
+				"outputs": [
+					{
+						"internalType": "address",
+						"name": "",
+						"type": "address"
+					}
+				],
+				"stateMutability": "view",
+				"type": "function"
+			},
+			{
 				"inputs": [
 					{
 						"internalType": "address",
@@ -274,7 +306,7 @@
 		"compilationTarget": {
 			"contracts/AssembleeGenerale.sol": "ICoproprieteToken"
 		},
-		"evmVersion": "osaka",
+		"evmVersion": "shanghai",
 		"libraries": {},
 		"metadata": {
 			"bytecodeHash": "ipfs"
@@ -300,6 +332,14 @@
 			"urls": [
 				"bzz-raw://b308f882e796f7b79c9502deacb0a62983035c6f6f4e962b319ba6a1f4a77d3d",
 				"dweb:/ipfs/QmaWCW7ahEQqFjwhSUhV7Ae7WhfNvzSpE7DQ58hvEooqPL"
+			]
+		},
+		"@openzeppelin/contracts/access/Ownable.sol": {
+			"keccak256": "0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb",
+			"license": "MIT",
+			"urls": [
+				"bzz-raw://8ed324d3920bb545059d66ab97d43e43ee85fd3bd52e03e401f020afb0b120f6",
+				"dweb:/ipfs/QmfEckWLmZkDDcoWrkEvMWhms66xwTLff9DDhegYpvHo1a"
 			]
 		},
 		"@openzeppelin/contracts/interfaces/IERC1363.sol": {
@@ -383,11 +423,11 @@
 			]
 		},
 		"contracts/AssembleeGenerale.sol": {
-			"keccak256": "0x9600d774a90f3bdc5af58b025517045c96129134ccf8dedef9c6e5303bb83877",
+			"keccak256": "0x13fb210b003ed1d9d63001dcc785ea8ab3b8a323c688131e09f236028efc2e58",
 			"license": "MIT",
 			"urls": [
-				"bzz-raw://631721252805acbe00b2672332bf440f70927d9a538bc6945032f5e39060c3a7",
-				"dweb:/ipfs/Qmc7Las3UhaWEX9hdGqwundXJFdZXKGBLwn7joYVAa9cQt"
+				"bzz-raw://297cf68a70d2304498c654e882f2a334a6dcb71978decb7749b499a273f58f02",
+				"dweb:/ipfs/QmcpvY4zdXKx1qdZXDfriTvDxdhGaGtGdQdJXnyFg9QbCW"
 			]
 		}
 	},
