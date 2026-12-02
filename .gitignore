@@ -1,0 +1,15 @@
+.deps/
+.states/
+artifacts
+
+node_modules/
+cache/
+
+.env
+.env.*
+
+.idea/
+.vscode/
+.DS_Store
+dist/
+build/
