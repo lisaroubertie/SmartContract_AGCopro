@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -30,9 +29,7 @@ contract AssembleeGenerale is
 {
     using SafeERC20 for IERC20;
 
-    // =========================
-    // ROLES
-    // =========================
+    // ===== ROLES =====
 
     bytes32 public constant SYNDIC_ROLE =
         keccak256("SYNDIC_ROLE");
@@ -40,9 +37,7 @@ contract AssembleeGenerale is
     bytes32 public constant COPROPRIETAIRE_ROLE =
         keccak256("COPROPRIETAIRE_ROLE");
 
-    // =========================
-    // ENUMERATIONS
-    // =========================
+    // ===== ENUMERATIONS =====
 
     enum Choix {
         Pour,
@@ -61,9 +56,7 @@ contract AssembleeGenerale is
         Article25
     }
 
-    // =========================
-    // STRUCTURES
-    // =========================
+    // ===== STRUCTURES =====
 
     struct Resolution {
         string sujet;
@@ -76,9 +69,7 @@ contract AssembleeGenerale is
         bool approuvee;
     }
 
-    // =========================
-    // VARIABLES
-    // =========================
+    // ===== VARIABLES =====
 
     IERC20 public immutable token;
 
@@ -108,9 +99,7 @@ contract AssembleeGenerale is
     mapping(uint256 => uint256)
         public indexRemboursement;
 
-    // =========================
-    // EVENEMENTS
-    // =========================
+    // ===== EVENEMENTS =====
 
     event ResolutionCreee(
         uint256 indexed id,
@@ -143,9 +132,7 @@ contract AssembleeGenerale is
         address indexed nouveauSyndic
     );
 
-    // =========================
-    // CONSTRUCTEUR
-    // =========================
+    // ===== CONSTRUCTEUR =====
 
     constructor(
         address adresseToken,
@@ -194,9 +181,8 @@ contract AssembleeGenerale is
         _grantRole(SYNDIC_ROLE, msg.sender);
     }
 
-    // =========================
-    // CREATION DES RESOLUTIONS
-    // =========================
+
+    // ===== CREATION DES RESOLUTIONS =====
 
     function creerResolution(
         string calldata sujet,
@@ -252,9 +238,8 @@ contract AssembleeGenerale is
         );
     }
 
-    // =========================
-    // VOTE
-    // =========================
+
+    // ===== VOTE =====
 
     function voter(uint256 id, Choix choix)
         external
@@ -347,9 +332,8 @@ contract AssembleeGenerale is
         );
     }
 
-    // =========================
-    // CLOTURE DE LA RESOLUTION
-    // =========================
+
+    // ===== CLOTURE DE LA RESOLUTION =====
 
     function cloturerResolution(uint256 id)
         external
@@ -394,9 +378,7 @@ contract AssembleeGenerale is
         _rembourserLot(id, TAILLE_MAX_LOT);
     }
 
-    // =========================
-    // RESTITUTION INDIVIDUELLE
-    // =========================
+    // ===== RESTITUTION INDIVIDUELLE =====
 
     function recupererJetons(uint256 id)
         external
@@ -420,9 +402,8 @@ contract AssembleeGenerale is
         _restituerJetons(id, msg.sender);
     }
 
-    // =========================
-    // RESTITUTION PAR LOTS
-    // =========================
+
+    // ===== RESTITUTION PAR LOTS =====
 
     function rembourserLot(
         uint256 id,
@@ -511,9 +492,8 @@ contract AssembleeGenerale is
         );
     }
 
-    // =========================
-    // TRANSFERT DU SYNDIC
-    // =========================
+
+    // ===== TRANSFERT DU SYNDIC =====
 
     function transfererSyndic(address nouveauSyndic)
         external
@@ -528,6 +508,11 @@ contract AssembleeGenerale is
         onlyOwner
     {
         address ancienSyndic = owner();
+
+        require(
+            !coproToken.whitelist(nouveauSyndic),
+            "Syndic cannot become coproprietaire"
+        );
 
         require(
             nouveauSyndic != address(0),
@@ -562,9 +547,7 @@ contract AssembleeGenerale is
         revert("Ownership required");
     }
 
-    // =========================
-    // CONSULTATION
-    // =========================
+    // ===== CONSULTATION =====
 
     function consulterResultat(uint256 id)
         external

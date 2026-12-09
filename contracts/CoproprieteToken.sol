@@ -1,4 +1,3 @@
-
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
@@ -8,9 +7,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 contract CoproprieteToken is ERC20, AccessControl, Ownable {
 
-    // =========================
-    // ROLES
-    // =========================
+    // ===== ROLES =====
 
     bytes32 public constant SYNDIC_ROLE =
         keccak256("SYNDIC_ROLE");
@@ -18,9 +15,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
     bytes32 public constant COPROPRIETAIRE_ROLE =
         keccak256("COPROPRIETAIRE_ROLE");
 
-    // =========================
-    // VARIABLES
-    // =========================
+    // ===== VARIABLES =====
 
     mapping(address => bool) public whitelist;
     mapping(address => uint256) public tantiemes;
@@ -32,9 +27,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
 
     bool private transfertProprieteEnCours; // autorisation exceptionnelle de transfert de jetons
 
-    // =========================
-    // EVENEMENTS
-    // =========================
+    // ===== EVENEMENTS =====
 
     event CoproprietaireAjoute(
         address indexed coproprietaire,
@@ -56,13 +49,17 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
     uint256 nombreTantiemes
     );
 
+    event TantiemesTransferes(
+    address indexed ancienCoproprietaire,
+    address indexed nouveauCoproprietaire,
+    uint256 montant
+    );
+
     event CoproprietaireSupprime(
         address indexed coproprietaire
     );
 
-    // =========================
-    // CONSTRUCTEUR
-    // =========================
+    // ===== CONSTRUCTEUR =====
 
     constructor()
         ERC20("Copropriete Token", "CPT")
@@ -82,9 +79,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
         return 0;
     }
 
-    // =========================
-    // CONFIGURATION
-    // =========================
+    // ===== CONFIGURATION =====
 
     function setVoteContract(address _voteContract)
         external
@@ -115,9 +110,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
         emit VoteContractConfigure(_voteContract);
     }
 
-    // =========================
-    // GESTION DES COPROPRIETAIRES
-    // =========================
+    // ===== GESTION DES COPROPRIETAIRES =====
 
     function ajouterCoproprietaire(
         address coproprietaire,
@@ -132,6 +125,8 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
             "Invalid address"
         );
 
+        require(!hasRole(SYNDIC_ROLE, coproprietaire), "Le syndic ne peut pas etre coproprietaire");
+
         require(
             coproprietaire != voteContract,
             "Invalid coproprietaire"
@@ -141,11 +136,6 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
             !whitelist[coproprietaire],
             "Already registered"
         );
-
-        //require(
-            //nombreTantiemes > 0,
-            //"Invalid tantiemes"
-        //);
 
         require(
             bytes(nom).length > 0,
@@ -172,96 +162,76 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
     }
 
 
-    function transfererCoproprietaire(
-    address ancienCoproprietaire,
-    address nouveauCoproprietaire,
-    string calldata nouveauNom
-    )
-        external
-        onlyRole(SYNDIC_ROLE)
-    {
+// Utilisée pour transférer un certain nombre de tantième à un autre
+    function transfererTantiemes(
+        address ancienCoproprietaire,
+        address nouveauCoproprietaire,
+        uint256 montant,
+        string calldata nouveauNom
+    ) external onlyRole(SYNDIC_ROLE) {
+
+        // Vérification des adresses
+        require(whitelist[ancienCoproprietaire], "Ancien coproprietaire inconnu");
+        require(nouveauCoproprietaire != address(0), "Adresse invalide");
+        require(nouveauCoproprietaire != ancienCoproprietaire, "Meme adresse");
+        require(nouveauCoproprietaire != voteContract, "Adresse reservee au vote");
+
+        // Vérification du montant
+        require(montant > 0, "Montant nul");
+        require(montant <= tantiemes[ancienCoproprietaire], "Trop de tantiemes");
+
+        // Les jetons ne doivent pas etre bloques dans un vote
         require(
-            whitelist[ancienCoproprietaire],
-            "Old coproprietaire not registered"
+            balanceOf(ancienCoproprietaire) == tantiemes[ancienCoproprietaire],
+            "Jetons de l'ancien proprietaire bloques"
         );
 
         require(
-            nouveauCoproprietaire != address(0),
-            "Invalid address"
+            balanceOf(nouveauCoproprietaire) == tantiemes[nouveauCoproprietaire],
+            "Jetons du nouveau proprietaire bloques"
         );
 
-        require(
-            nouveauCoproprietaire != ancienCoproprietaire,
-            "Same address"
-        );
+        require(!hasRole(SYNDIC_ROLE, nouveauCoproprietaire), "Le syndic ne peut pas etre coproprietaire");
 
-        require(
-            nouveauCoproprietaire != voteContract,
-            "Invalid new owner"
-        );
-
-        require(
-            bytes(nouveauNom).length > 0,
-            "Empty name"
-        );
-
-        uint256 montant = tantiemes[ancienCoproprietaire];
-
-        require(
-            montant > 0,
-            "No tantiemes"
-        );
-
-        // Tous les jetons doivent être dans le portefeuille
-        require(
-            balanceOf(ancienCoproprietaire) == montant,
-            "Tokens locked in voting"
-        );
-
-        // Enregistrement du nouveau copropriétaire
+        // Si le nouveau coproprietaire n'existe pas encore, on l'ajoute
         if (!whitelist[nouveauCoproprietaire]) {
+            require(bytes(nouveauNom).length > 0, "Nom vide");
+
             whitelist[nouveauCoproprietaire] = true;
             nomsCoproprietaires[nouveauCoproprietaire] = nouveauNom;
+
             _grantRole(COPROPRIETAIRE_ROLE, nouveauCoproprietaire);
+
             nombreCoproprietaires++;
         }
 
+        // Mise a jour des tantiemes
+        tantiemes[ancienCoproprietaire] -= montant;
         tantiemes[nouveauCoproprietaire] += montant;
 
-        nomsCoproprietaires[nouveauCoproprietaire] = nouveauNom;
-
-        nombreCoproprietaires--;
-
-        // Transfert des jetons
+        // Transfert effectif des tokens
         transfertProprieteEnCours = true;
-
-        _transfer(
-            ancienCoproprietaire,
-            nouveauCoproprietaire,
-            montant
-        );
-
+        _transfer(ancienCoproprietaire, nouveauCoproprietaire, montant);
         transfertProprieteEnCours = false;
 
-        // Suppression de l'ancien copropriétaire
-        whitelist[ancienCoproprietaire] = false;
+        // Si l'ancien coproprietaire n'a plus aucun tantieme, on le supprime
+        if (tantiemes[ancienCoproprietaire] == 0) {
+            whitelist[ancienCoproprietaire] = false;
 
-        tantiemes[ancienCoproprietaire] = 0;
+            delete tantiemes[ancienCoproprietaire];
+            delete nomsCoproprietaires[ancienCoproprietaire];
 
-        delete nomsCoproprietaires[ancienCoproprietaire];
+            _revokeRole(COPROPRIETAIRE_ROLE, ancienCoproprietaire);
 
-        _revokeRole(
-            COPROPRIETAIRE_ROLE,
-            ancienCoproprietaire
-        );
+            nombreCoproprietaires--;
+        }
 
-        emit CoproprietaireTransfere(
+        emit TantiemesTransferes(
             ancienCoproprietaire,
             nouveauCoproprietaire,
             montant
         );
     }
-
 
     function supprimerCoproprietaire(address coproprietaire)
         external
@@ -297,9 +267,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
     }
 
 
-    // =========================
-    // TRANSFERT DU SYNDIC
-    // =========================
+    // ===== TRANSFERT DU SYNDIC =====
 
     function transfererSyndic(address nouveauSyndic)
         external
@@ -318,6 +286,11 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
         require(
             nouveauSyndic != address(0),
             "Invalid address"
+        );
+
+        require(
+            !whitelist[nouveauSyndic],
+            "Syndic cannot become coproprietaire"
         );
 
         require(
@@ -348,9 +321,7 @@ contract CoproprieteToken is ERC20, AccessControl, Ownable {
         revert("Ownership required");
     }
 
-    // =========================
-    // SECURITE DES TRANSFERTS
-    // =========================
+    // ===== SECURITE DES TRANSFERTS =====
 
     function _update(
         address from,
