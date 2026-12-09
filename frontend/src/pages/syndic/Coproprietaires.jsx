@@ -368,9 +368,6 @@ export default function Coproprietaires() {
             <h2 className="text-lg font-semibold text-primary">
               Liste des copropriétaires
             </h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Données récupérées depuis le contrat Ethereum.
-            </p>
           </div>
 
           <div className="relative">
@@ -564,11 +561,6 @@ export default function Coproprietaires() {
           </form>
         </section>
       </div>
-
-      <p className="text-xs text-slate-400">
-        Réseau Ethereum Sepolia — les données affichées proviennent du contrat
-        CoproprieteToken.
-      </p>
     </div>
   )
 }
