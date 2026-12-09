@@ -248,7 +248,7 @@ export default function MesVotes() {
               </button>
 
               <p className="mt-4 text-xs text-gray-500">
-                Une autorisation de vos tantièmes peut être demandée avant l'enregistrement du vote. Les transactions sont confirmées depuis votre portefeuille.
+                Pour voter, deux transactions seront à confirmer depuis votre portefeuille (une autorisation de vos tantièmes puis un vote).
               </p>
             </div>
           )}

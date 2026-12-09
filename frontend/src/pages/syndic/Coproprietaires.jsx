@@ -555,7 +555,6 @@ export default function Coproprietaires() {
               disabled={transactionEnCours}
               className="w-full flex items-center justify-center gap-2 bg-primary text-white rounded-xl py-3 text-sm font-medium hover:bg-primary-light disabled:opacity-50"
             >
-              <ArrowLeftRight size={18} />
               {transactionEnCours ? 'Transaction en cours...' : 'Effectuer le transfert'}
             </button>
           </form>

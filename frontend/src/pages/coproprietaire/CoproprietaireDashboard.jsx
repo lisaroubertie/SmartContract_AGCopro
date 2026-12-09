@@ -234,28 +234,6 @@ export default function CoproprietaireDashboard() {
                 )}
               </section>
 
-              {/* Accès rapides */}
-              <section>
-                <h2 className="mb-4 font-semibold text-gray-900">
-                  Mon espace
-                </h2>
-
-                <div className="divide-y divide-gray-100">
-                  <LienRapide
-                    to="/coproprietaire/mes-votes"
-                    icone={Vote}
-                    titre="Mes votes"
-                    description="Participer aux résolutions"
-                  />
-
-                  <LienRapide
-                    to="/coproprietaire/resultats"
-                    icone={BarChart3}
-                    titre="Résultats"
-                    description="Consulter les décisions"
-                  />
-                </div>
-              </section>
             </>
           )}
         </>
