@@ -56,6 +56,11 @@ contract AssembleeGenerale is
         Rejetee
     }
 
+    enum TypeMajorite {
+        Article24,
+        Article25
+    }
+
     // =========================
     // STRUCTURES
     // =========================
@@ -65,6 +70,8 @@ contract AssembleeGenerale is
         uint256 pour;
         uint256 contre;
         uint256 abstention;
+        TypeMajorite majorite; // type de majorité choisi pour la résolution
+        uint256 totalVoix;
         bool cloturee;
         bool approuvee;
     }
@@ -191,7 +198,10 @@ contract AssembleeGenerale is
     // CREATION DES RESOLUTIONS
     // =========================
 
-    function creerResolution(string calldata sujet)
+    function creerResolution(
+        string calldata sujet,
+        TypeMajorite majorite
+    )
         external
         onlyRole(SYNDIC_ROLE)
     {
@@ -219,11 +229,22 @@ contract AssembleeGenerale is
             );
         }
 
+        uint256 totalVoix = token.totalSupply();
+
+        require(
+            totalVoix > 0,
+            "No voting rights"
+        );
+
         nombreResolutions++;
 
         resolutionActive = nombreResolutions;
 
         resolutions[nombreResolutions].sujet = sujet;
+
+        resolutions[nombreResolutions].majorite = majorite;
+
+        resolutions[nombreResolutions].totalVoix = totalVoix;
 
         emit ResolutionCreee(
             nombreResolutions,
@@ -349,10 +370,16 @@ contract AssembleeGenerale is
 
         resolution.cloturee = true;
 
-        // Majorite simple hors abstentions
-
-        resolution.approuvee =
-            resolution.pour > resolution.contre;
+        // Calcul selon le type de majorite
+        if (resolution.majorite == TypeMajorite.Article24) {
+            // Majorite des voix exprimees
+            resolution.approuvee =
+                resolution.pour > resolution.contre;
+        } else if (resolution.majorite == TypeMajorite.Article25) {
+            // Majorite absolue de toutes les voix
+            resolution.approuvee =
+                resolution.pour > resolution.totalVoix / 2;
+        }
 
         emit ResolutionCloturee(
             id,
@@ -528,6 +555,7 @@ contract AssembleeGenerale is
 
     function renounceOwnership()
         public
+        view
         override
         onlyOwner
     {
@@ -546,6 +574,8 @@ contract AssembleeGenerale is
             uint256 pour,
             uint256 contre,
             uint256 abstention,
+            TypeMajorite majorite,
+            uint256 totalVoix,
             bool cloturee,
             bool approuvee
         )
@@ -562,6 +592,8 @@ contract AssembleeGenerale is
             r.pour,
             r.contre,
             r.abstention,
+            r.majorite,
+            r.totalVoix,
             r.cloturee,
             r.approuvee
         );
