@@ -1,6 +1,5 @@
 
 import { NavLink } from 'react-router-dom'
-
 import {
   Building2,
   LayoutDashboard,
@@ -8,122 +7,70 @@ import {
   Vote,
   ChartPie,
   History,
-  Settings,
-  ShieldCheck,
 } from 'lucide-react'
 
-const navigation = [
-  {
-    label: 'Tableau de bord',
-    path: '/',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Copropriétaires',
-    path: '/coproprietaires',
-    icon: Users,
-  },
-  {
-    label: 'Résolutions',
-    path: '/resolutions',
-    icon: Vote,
-  },
-  {
-    label: 'Résultats',
-    path: '/resultats',
-    icon: ChartPie,
-  },
-  {
-    label: 'Historique',
-    path: '/historique',
-    icon: History,
-  },
-  {
-    label: 'Paramètres',
-    path: '/parametres',
-    icon: Settings,
-  },
-]
+const navigation = {
+  syndic: [
+    { label: 'Tableau de bord', path: '/syndic', icon: LayoutDashboard },
+    { label: 'Copropriétaires', path: '/syndic/coproprietaires', icon: Users },
+    { label: 'Assemblées générales', path: '/syndic/assemblees', icon: Vote },
+    { label: 'Résultats', path: '/syndic/resultats', icon: ChartPie },
+  ],
 
-export default function Sidebar() {
+  coproprietaire: [
+    { label: 'Mon espace', path: '/coproprietaire', icon: LayoutDashboard },
+    { label: 'Mes votes', path: '/coproprietaire/mes-votes', icon: Vote },
+    { label: 'Résultats', path: '/coproprietaire/resultats', icon: ChartPie },
+    { label: 'Historique', path: '/coproprietaire/historique', icon: History },
+  ],
+}
+
+export default function Sidebar({ role }) {
+  const isSyndic = role === 'syndic'
+
   return (
-    <aside className="w-64 shrink-0 min-h-screen bg-primary text-white flex flex-col">
-
-      <div className="p-6 border-b border-white/10">
+    <aside className="w-60 min-h-screen shrink-0 border-r border-slate-200 bg-white flex flex-col">
+      <div className="px-6 py-6">
         <div className="flex items-center gap-3">
-          <div className="bg-white/10 p-3 rounded-xl">
-            <Building2 size={26} />
+          <div className="rounded-xl bg-primary p-2 text-white">
+            <Building2 size={21} />
           </div>
 
-          <div>
-            <h1 className="text-xl font-bold">
-              CoproVote
-            </h1>
-
-            <p className="text-xs text-slate-300">
-              Blockchain Governance
-            </p>
-          </div>
+          <h1 className="text-xl font-bold text-primary">
+            CoproVote
+          </h1>
         </div>
       </div>
 
-      <div className="px-6 pt-8 pb-3">
-        <p className="text-xs uppercase tracking-widest text-slate-400">
-          Navigation
+      <div className="px-6 pb-4">
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          {isSyndic ? 'Espace syndic' : 'Espace copropriétaire'}
         </p>
       </div>
 
-      <nav className="px-3 space-y-2">
-        {navigation.map(({ label, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-lg
-              text-sm transition-colors ${
-                isActive
-                  ? 'bg-white/15 text-white font-semibold'
-                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
-              }`
-            }
-          >
-            <Icon size={19} />
-            {label}
-          </NavLink>
-        ))}
+      <nav className="flex-1 px-3 space-y-1">
+        {navigation[role]?.map((item) => {
+          const Icon = item.icon
+
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-blue-50 text-accent'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-primary'
+                }`
+              }
+            >
+              <Icon size={18} />
+              {item.label}
+            </NavLink>
+          )
+        })}
       </nav>
-
-      <div className="mt-auto p-5">
-        <div className="rounded-xl bg-white/5 border border-white/10 p-4">
-          <div className="flex items-center gap-2">
-            <ShieldCheck
-              size={18}
-              className="text-emerald-400"
-            />
-
-            <span className="text-sm font-medium">
-              Blockchain Ethereum
-            </span>
-          </div>
-
-          <p className="text-xs text-slate-400 mt-2">
-            Réseau cible : Sepolia
-          </p>
-
-          <div className="flex items-center gap-2 mt-3">
-            <span className="w-2 h-2 bg-slate-400 rounded-full" />
-
-            <span className="text-xs text-slate-300">
-              Non connecté
-            </span>
-          </div>
-        </div>
-
-        <p className="text-xs text-center text-slate-400 mt-5">
-          CoproVote © 2026
-        </p>
-      </div>
     </aside>
   )
 }

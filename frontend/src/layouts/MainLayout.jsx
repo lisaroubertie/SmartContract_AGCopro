@@ -1,25 +1,15 @@
 
 import { Outlet } from 'react-router-dom'
-
 import Sidebar from '../components/Sidebar'
-import Navbar from '../components/Navbar'
 
-export default function MainLayout() {
+export default function MainLayout({ role }) {
   return (
     <div className="flex min-h-screen bg-background">
+      <Sidebar role={role} />
 
-      <Sidebar />
-
-      <div className="flex-1 min-w-0">
-
-        <Navbar />
-
-        <main className="p-8">
-          <Outlet />
-        </main>
-
-      </div>
-
+      <main className="min-w-0 flex-1 p-6 md:p-8">
+        <Outlet />
+      </main>
     </div>
   )
 }

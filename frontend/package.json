@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@reown/appkit": "^2.0.0",
+    "@reown/appkit-adapter-ethers": "^2.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "ethers": "^6.17.0",
     "lucide-react": "^1.84.0",
