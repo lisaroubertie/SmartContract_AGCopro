@@ -13,8 +13,10 @@ import {
   useAppKitAccount,
   useAppKitProvider,
 } from '@reown/appkit/react'
-import { getTokenContract } from '../../blockchain/token'
-
+import {
+  getTokenContract,
+  getTokenReadContract,
+} from '../../blockchain/token'
 
 const BLOC_DEPLOIEMENT = 12302819
 const TAILLE_LOT = 1000
@@ -72,27 +74,32 @@ export default function Coproprietaires() {
     setErreur('')
 
     try {
-      const contrat = await getTokenContract(walletProvider)
-
+      const contrat = getTokenReadContract()
       const dernierBloc = await contrat.runner.provider.getBlockNumber()
 
-      const [ajouts, transferts, suppressions] = await Promise.all([
-        recupererEvenementsParLots(
-          contrat,
-          contrat.filters.CoproprietaireAjoute(),
-          dernierBloc
-        ),
-        recupererEvenementsParLots(
-          contrat,
-          contrat.filters.TantiemesTransferes(),
-          dernierBloc
-        ),
-        recupererEvenementsParLots(
-          contrat,
-          contrat.filters.CoproprietaireSupprime(),
-          dernierBloc
-        ),
-      ])
+      // Définition des filtres d'événements
+      const filtreAjout = contrat.filters.CoproprietaireAjoute()
+      const filtreTransfert = contrat.filters.TantiemesTransferes()
+      const filtreSuppression = contrat.filters.CoproprietaireSupprime()
+
+      // Récupération séquentielle des événements
+      const ajouts = await recupererEvenementsParLots(
+        contrat,
+        filtreAjout,
+        dernierBloc
+      )
+
+      const transferts = await recupererEvenementsParLots(
+        contrat,
+        filtreTransfert,
+        dernierBloc
+      )
+
+      const suppressions = await recupererEvenementsParLots(
+        contrat,
+        filtreSuppression,
+        dernierBloc
+      )
 
       const adresses = new Set()
 
@@ -109,7 +116,7 @@ export default function Coproprietaires() {
         adresses.add(event.args.coproprietaire.toLowerCase())
       })
 
-      // On vérifie l'état actuel de chaque adresse.
+      // Vérification de l'état actuel de chaque adresse
       const membres = await Promise.all(
         [...adresses].map(async (adresse) => {
           const [estEnregistre, tantiemes, nom] = await Promise.all([
@@ -137,6 +144,7 @@ export default function Coproprietaires() {
 
       setCoproprietaires(actifs)
       setNombreEnregistre(Number(nombre))
+
     } catch (error) {
       console.error('Erreur de chargement des copropriétaires :', error)
       setErreur(
@@ -149,6 +157,7 @@ export default function Coproprietaires() {
       setChargement(false)
     }
   }, [walletProvider, isConnected])
+
 
   useEffect(() => {
     chargerCoproprietaires()

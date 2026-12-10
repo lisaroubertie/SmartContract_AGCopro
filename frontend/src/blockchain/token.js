@@ -1,5 +1,5 @@
 
-import { BrowserProvider, Contract } from 'ethers'
+import { BrowserProvider, JsonRpcProvider, Contract } from 'ethers'
 
 export const TOKEN_ADDRESS =
   '0x0f25D873518a9b64c9b15eA07135a21e0623049A'
@@ -19,12 +19,23 @@ export const TOKEN_ABI = [
   'function approve(address spender, uint256 amount) returns (bool)',
   'function allowance(address owner, address spender) view returns (uint256)',
 
-  // Événements pour retrouver les adresses enregistrées
+  // Événements
   'event CoproprietaireAjoute(address indexed coproprietaire, uint256 nombreTantiemes)',
   'event TantiemesTransferes(address indexed ancienCoproprietaire, address indexed nouveauCoproprietaire, uint256 montant)',
   'event CoproprietaireSupprime(address indexed coproprietaire)',
 ]
 
+// Fournisseur public utilisé uniquement pour les lectures
+const readProvider = new JsonRpcProvider(
+  'https://ethereum-sepolia-rpc.publicnode.com'
+)
+
+// Contrat utilisé pour récupérer les données blockchain
+export function getTokenReadContract() {
+  return new Contract(TOKEN_ADDRESS, TOKEN_ABI, readProvider)
+}
+
+// Contrat utilisé avec le portefeuille connecté
 export async function getTokenContract(walletProvider, withSigner = false) {
   if (!walletProvider) {
     throw new Error('Aucun portefeuille connecté.')
