@@ -66,7 +66,7 @@ export default function App() {
             element={<CoproprietaireDashboard />}
           />
           <Route
-            path="/coproprietaire/votes"
+            path="/coproprietaire/mes-votes"
             element={<MesVotes />}
           />
           <Route
