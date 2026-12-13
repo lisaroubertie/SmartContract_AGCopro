@@ -27,8 +27,13 @@ export const TOKEN_ABI = [
 
 // Fournisseur public utilisé uniquement pour les lectures
 const readProvider = new JsonRpcProvider(
-  'https://ethereum-sepolia-rpc.publicnode.com'
+  import.meta.env.VITE_SEPOLIA_RPC_URL
+  //'https://ethereum-sepolia-rpc.blockreq.com/v1/rpc/public'
+  //'https://ethereum-sepolia-rpc.publicnode.com'
+  //'https://sepolia.gateway.tenderly.co'
+  //'https://eth-sepolia.api.onfinality.io/public'
 )
+
 
 // Contrat utilisé pour récupérer les données blockchain
 export function getTokenReadContract() {

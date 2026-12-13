@@ -21,8 +21,21 @@ import {
 const BLOC_DEPLOIEMENT = 12302819
 const TAILLE_LOT = 1000
 
-async function recupererEvenementsParLots(contrat, filtre, dernierBloc) {
-  const evenements = []
+
+async function recupererEvenementsParLots(contrat, dernierBloc) {
+  const ajouts = []
+  const transferts = []
+  const suppressions = []
+
+  const provider = contrat.runner.provider
+  const adresse = await contrat.getAddress()
+
+  // Les trois types d'événements dans une seule recherche
+  const topics = [
+    contrat.interface.getEvent('CoproprietaireAjoute').topicHash,
+    contrat.interface.getEvent('TantiemesTransferes').topicHash,
+    contrat.interface.getEvent('CoproprietaireSupprime').topicHash
+  ]
 
   for (
     let debut = BLOC_DEPLOIEMENT;
@@ -31,13 +44,33 @@ async function recupererEvenementsParLots(contrat, filtre, dernierBloc) {
   ) {
     const fin = Math.min(debut + TAILLE_LOT - 1, dernierBloc)
 
-    const resultat = await contrat.queryFilter(filtre, debut, fin)
+    const logs = await provider.getLogs({
+      address: adresse,
+      fromBlock: debut,
+      toBlock: fin,
+      topics: [topics]
+    })
 
-    evenements.push(...resultat)
+    for (const log of logs) {
+      const evenement = contrat.interface.parseLog(log)
+
+      if (!evenement) continue
+
+      const resultat = { args: evenement.args }
+
+      if (evenement.name === 'CoproprietaireAjoute') {
+        ajouts.push(resultat)
+      } else if (evenement.name === 'TantiemesTransferes') {
+        transferts.push(resultat)
+      } else if (evenement.name === 'CoproprietaireSupprime') {
+        suppressions.push(resultat)
+      }
+    }
   }
 
-  return evenements
+  return { ajouts, transferts, suppressions }
 }
+
 
 
 export default function Coproprietaires() {
@@ -83,23 +116,8 @@ export default function Coproprietaires() {
       const filtreSuppression = contrat.filters.CoproprietaireSupprime()
 
       // Récupération séquentielle des événements
-      const ajouts = await recupererEvenementsParLots(
-        contrat,
-        filtreAjout,
-        dernierBloc
-      )
-
-      const transferts = await recupererEvenementsParLots(
-        contrat,
-        filtreTransfert,
-        dernierBloc
-      )
-
-      const suppressions = await recupererEvenementsParLots(
-        contrat,
-        filtreSuppression,
-        dernierBloc
-      )
+      const { ajouts, transferts, suppressions } =
+        await recupererEvenementsParLots(contrat, dernierBloc)
 
       const adresses = new Set()
 
