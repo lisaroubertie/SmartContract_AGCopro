@@ -46,6 +46,12 @@ Nous avons créé un portail de connexion proposant de se connecter avec TrustWa
 
 Le syndic peut ajouter des copropriétaires, transférer des tantièmes, ouvrir des résolutions, les clôturer et consulter les résultats. Les copropriétaires, eux, peuvent voter (approbation nécessaire) et consulter leur résultats.
 
+## Prérequis
+
+- Node.js et npm
+- Un portefeuille Ethereum Sepolia
+- Des ETH de test Sepolia pour les transactions (disponible gratuitement à l'adresse suivante : https://cloud.google.com/application/web3/faucet/ethereum/sepolia)
+
 
 ## Installation et lancement
 
